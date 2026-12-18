@@ -63,6 +63,7 @@ const reviewReducer = (state = {}, action) => {
     let newState = {}
     switch (action.type){
         case GET_ALL_REVIEWS:
+            newState = {...state}
             Object.values(action.reviews).forEach(review => newState[review.id] = review)
             return { ...newState}
         case ADD_REVIEW:

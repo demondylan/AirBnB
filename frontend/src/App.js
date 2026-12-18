@@ -1,3 +1,10 @@
+import TrackStay from './components/Spots/TrackStay';
+import "./Showcase.css";
+import "./Experience.css";
+import { ToastProvider } from "./components/Experience/Toast";
+import Preferences from "./components/Experience/Preferences";
+import MyTrips from "./components/Bookings/MyTrips";
+import HostDashboard from "./components/Host/HostDashboard";
 import React, { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Route, Switch } from "react-router-dom";
@@ -20,9 +27,12 @@ function App() {
 
   return (
     <>
-      <Navigation isLoaded={isLoaded} />
+      <ToastProvider><Navigation isLoaded={isLoaded} />
       {isLoaded && (
         <Switch>
+          <Route exact path="/preferences"><Preferences /></Route>
+          <Route exact path="/host"><HostDashboard /></Route>
+          <Route exact path="/trips"><MyTrips /></Route>
           <Route exact path="/login">
             <LoginFormPage />
           </Route>
@@ -39,7 +49,7 @@ function App() {
           <EditSpot/>
         </Route>
           <Route exact path="/spots/:spotId">
-            <FindSpot/>
+            <TrackStay/><FindSpot/>
           </Route>
 
            <Route exact path="/spots"> 
@@ -52,7 +62,7 @@ function App() {
 
 
         </Switch>
-      )}
+      )}</ToastProvider>
     </>
   );
 }

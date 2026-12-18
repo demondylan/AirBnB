@@ -1,96 +1,15 @@
+import React,{useState,useEffect,useRef} from 'react';
+import {useDispatch} from 'react-redux';
+import {Link,useHistory} from 'react-router-dom';
 import * as sessionActions from '../../store/session';
-
-import React, { useState, useEffect, useRef } from "react";
-import { useDispatch } from 'react-redux';
-import { NavLink } from "react-router-dom";
 import OpenMenu from './OpenMenu';
 import LoginForm from '../LoginFormPage/LoginForm';
 import SignupForm from '../SignupFormPage/SignupForm';
-import { useHistory } from 'react-router-dom';
 import './Navigation.css';
-
-function ProfileButton({ user }) {
-  const dispatch = useDispatch();
-  const [showMenu, setShowMenu] = useState(false);
-  const ulRef = useRef();
-  const history = useHistory()
-
-  const openMenu = () => {
-    if (showMenu) return;
-    setShowMenu(true);
-  };
-
-  useEffect(() => {
-    if (!showMenu) return;
-
-    const closeMenu = (e) => {
-      if (!ulRef.current.contains(e.target)) {
-        setShowMenu(false);
-      }
-    };
-
-    document.addEventListener('click', closeMenu);
-
-    return () => document.removeEventListener("click", closeMenu);
-  }, [showMenu]);
-
-  const closeMenu = () => setShowMenu(false);
-
-  const logout = (e) => {
-    e.preventDefault();
-    dispatch(sessionActions.logout());
-    history.push('/')
-    closeMenu();
-  };
-
-  const ulClassName = "profile-dropdown" + (showMenu ? "" : " hidden");
-
-  const handleSubmit = (e) =>{
-    dispatch(sessionActions.demoLogin())
-  }
-
-  return (
-    
-      <div className="dropDown">
-      <button onClick={openMenu}>
-      <div className="bars">
-      <i className="fa fa-bars"></i>
-        <i className="fas fa-user-circle" />
-        </div>
-      </button>
-      <ul className={ulClassName} ref={ulRef}>
-      {user ? (
-        <div>
-        <li>Hello, {user.username}</li>
-        <li>{user.email}</li>
-        <li>
-              <NavLink to="/spots/current" onClick={closeMenu}>Manage your spots</NavLink>
-            </li>
-        <li>
-          <button onClick={logout}>Log Out</button>
-        </li>
-        </div>
-       ) : (
-        <div className='dropdownButtons'>
-                      <OpenMenu
-              itemText="Log In"
-              onItemClick={closeMenu}
-              modalComponent={<LoginForm />}
-            />
-            <OpenMenu
-              itemText="Sign Up"
-              onItemClick={closeMenu}
-              modalComponent={<SignupForm />}
-            />
-            <li>
-              <button type='submit' onClick={handleSubmit}>Demo User Login</button>
-            </li>
-        </div>
-          )}
-      </ul>
-      </div>
-    
-  );
+export default function ProfileButton({user}){
+ const dispatch=useDispatch(), history=useHistory(), ref=useRef(null);
+ const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ useEffect(()=>{if(!open)return; const outside=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};const key=e=>{if(e.key==='Escape')setOpen(false);};document.addEventListener('click',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('click',outside);document.removeEventListener('keydown',key);};},[open]);
+ const run=async(action)=>{setBusy(true);setError('');try{await dispatch(action());setOpen(false);history.push('/');}catch{setError('Could not complete request. Please try again.');}finally{setBusy(false);}};
+ return <div className="dropDown" ref={ref}><button className="ss-account" aria-expanded={open} aria-label="Account menu" onClick={()=>setOpen(!open)}>☰ <span>{user?user.username:'Account'}</span></button>{open&&<div className="ss-menu">{user?<><strong>Hello, {user.username}</strong><Link to="/trips" onClick={()=>setOpen(false)}>My trips</Link><Link to="/preferences" onClick={()=>setOpen(false)}>Profile & preferences</Link><Link to="/host" onClick={()=>setOpen(false)}>Host dashboard</Link><Link to="/spots/current" onClick={()=>setOpen(false)}>Manage your properties</Link><button disabled={busy} onClick={()=>run(sessionActions.logout)}>Log out</button></>:<><OpenMenu itemText="Log in" onItemClick={()=>setOpen(false)} modalComponent={<LoginForm/>}/><OpenMenu itemText="Sign up" onItemClick={()=>setOpen(false)} modalComponent={<SignupForm/>}/><button className="ss-demo" disabled={busy} onClick={()=>run(sessionActions.demoLogin)}>{busy?'Signing in…':'Try demo account'}</button></>}{error&&<p role="alert">{error}</p>}</div>}</div>;
 }
-
-export default ProfileButton;

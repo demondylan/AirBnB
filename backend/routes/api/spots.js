@@ -49,7 +49,7 @@ const validateReview = [
     .exists({ checkFalsy: true })
     .withMessage('Review text is required'),
   check('stars')
-    .exists({ checkFalsy: true, min: 1, max: 5 })
+    .isInt({ min: 1, max: 5 })
     .withMessage('Stars must be an integer from 1 to 5'),
   handleValidationErrors
 ];
@@ -100,6 +100,7 @@ router.get('/', async (req, res, next) => {
       {model: SpotImage},
       {model: Review},
   ],
+    order: [['id', 'ASC']],
     limit: size,
     offset: (page - 1) * size,
   })
@@ -114,7 +115,7 @@ router.get('/', async (req, res, next) => {
         spot.Reviews.forEach(review => {
           sum += review.dataValues.stars
         })
-        sum = sum/spot.Reviews.length
+        sum = spot.Reviews.length ? sum/spot.Reviews.length : null
         spot.dataValues.avgRating = sum
       delete spot.dataValues.Reviews
       if (!spot.dataValues.previewImage){
@@ -151,27 +152,11 @@ router.get('/:spotsid/reviews', async (req, res, next) => {
   })
   return res.json(reviews)
 })
-router.get('/:spotIdForBooking/bookings', async (req, res, next) => {
+router.get('/:spotIdForBooking/bookings', async (req, res) => {
   const id = req.params.spotIdForBooking;
-  const spot = await Spot.findByPk(id)
-  if (!spot) {
-    res.status(404).json({ message: "Spot couldn't be found", status: 404 })
-  }
-  const bookings = await Booking.findAll({
-    where: {
-      spotid: id
-    },
-    include: [
-      {
-        model: User,
-        attributes: ["id", "firstName", "lastName"],
-        subQuery: false,
-      },
-    ]
-
-  })
-  return res.json(bookings)
-})
+  if (!await Spot.findByPk(id)) return res.status(404).json({message: "Spot couldn't be found"});
+  return res.json(await Booking.findAll({where: {spotid: id}, attributes: ['startDate', 'endDate'], order: [['startDate', 'ASC']]}));
+});
 
 router.get('/current', requireAuth, async (req, res) => {
 
@@ -198,8 +183,8 @@ router.get('/current', requireAuth, async (req, res) => {
     }
     const previewImages = await SpotImage.findAll({
       where: {
-        spotId: req.user.id,
-        preview: true,
+        spotId: spot.id,
+        previewImage: true,
       },
       attributes: ["url"],
     });
@@ -223,7 +208,7 @@ router.get('/:spotid', async (req, res, next) => {
     include:[
         {model: Review},
         {model: SpotImage},
-        {model: User, as: "Owner"}
+        {model: User, as: "Owner", attributes: ['id','firstName','lastName']}
     ]
 });
   if (!spots) {
@@ -236,7 +221,7 @@ router.get('/:spotid', async (req, res, next) => {
     count++
   })
 
-  sum = sum/spots.Reviews.length
+  sum = spots.Reviews.length ? sum/spots.Reviews.length : null
   spots.dataValues.avgRating = sum
   spots.dataValues.totalReviews = count
 delete spots.dataValues.Reviews
@@ -302,29 +287,10 @@ router.post('/:spotid/reviews', requireAuth, validateReview, async (req, res, ne
 })
 
 router.post('/:spotIdForBooking/bookings', requireAuth, async (req, res, next) => {
-  const id = req.params.spotIdForBooking;
-  const { user, spotid, startDate, endDate } = req.body
-  const spots = await Spot.findByPk(id)
-  if (spots === null) {
-    res.status(404).json({ message: "Spot couldn't be found", status: 404 })
-  }
-
-  const bookings = await Booking.findOne({ where: { userid: req.user.id } });
-  if (bookings != null) {
-    res.status(403).json({ message: "Booking exists", status: 403 })
-
-  }
-
-  const newBooking = await Booking.create({
-    userid: req.user.id,
-    spotid: id,
-    startDate,
-    endDate
-  })
-
-  return res.json(newBooking)
-
-})
+  const service = require('../../utils/stayscapeBookings');
+  try { return res.status(201).json(await service.create(req.params.spotIdForBooking, req.user.id, req.body)); }
+  catch (err) { return service.respond(err, res, next); }
+});
 router.post('/:spotsid/images', requireAuth, async (req, res, next) => {
   const id = req.params.spotsid;
   const spots = await Spot.findByPk(id)
@@ -353,30 +319,13 @@ if (spots.ownerId !== req.user.id) {
 })
 
 
-router.put('/:spotsid', requireAuth, async (req, res, next) => {
-  const id = req.params.spotsid;
-  const spots = await Spot.findByPk(id)
-  if (!spots) {
-    res.status(404).json({ message: "Spot couldn't be found", status: 404 })
-  }
-
-  await spots.update({
-    address: req.body.address,
-    city: req.body.city,
-    state: req.body.state,
-    country: req.body.country,
-    lat: req.body.lat,
-    lng: req.body.lng,
-    name: req.body.name,
-    description: req.body.description,
-    price: req.body.price,
-    createdAt: sequelized.literal("CURRENT_TIMESTAMP"),
-    updatedAt: sequelized.literal("CURRENT_TIMESTAMP")
-  });
-
-  await spots.save
-  return res.json(spots)
-
+router.put('/:spotsid', requireAuth, validateSpot, async (req, res) => {
+  const spot = await Spot.findByPk(req.params.spotsid);
+  if (!spot) return res.status(404).json({message: "Spot couldn't be found"});
+  if (Number(spot.ownerId) !== Number(req.user.id)) return res.status(403).json({message: 'Only the owner can edit this property'});
+  const {address, city, state, country, lat, lng, name, description, price} = req.body;
+  await spot.update({address, city, state, country, lat, lng, name, description, price});
+  return res.json(spot);
 });
 
 

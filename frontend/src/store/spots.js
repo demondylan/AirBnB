@@ -21,6 +21,7 @@ const GET_ALL_SPOTS = 'spots/getALLSpots';
 
 export const getALLSpots = () => async dispatch => {
     const response = await fetch("/api/spots");
+    if (!response.ok) throw new Error("Could not load properties");
         const data = await response.json();
         dispatch(loadSpots(data));
 };
@@ -36,6 +37,7 @@ const FIND_SPOT = 'spots/getSingleSpot';
 
 export const getSpot = (spotid) => async dispatch => {
     const response = await fetch(`/api/spots/${spotid}`);
+    if (!response.ok) throw new Error("Could not load property");
         const data = await response.json();
         dispatch(findSpot(data));
 };

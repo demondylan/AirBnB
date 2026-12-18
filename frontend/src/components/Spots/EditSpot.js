@@ -59,7 +59,7 @@ const EditSpot = ({ formType }) => {
 
     const handleCancelClick = (e) => {
         e.preventDefault();
-        formType();
+        history.push(`/spots/current`)
     };
 
     return (

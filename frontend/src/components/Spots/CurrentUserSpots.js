@@ -34,17 +34,20 @@ function CurrentUserSpots() {
                 <div className="allspots">
             <NavLink to={`/spots/${spot.id}`}>
             <img src={spot.previewImage} alt=""/>
-            <div className="city"> <p>{spot.city},{spot.state}</p><p>{spot.avgRating} STARS</p></div>
+            <div className="city"> <p className="location">{spot.city}, {spot.state}</p><p className="ratingsbox"><i className="fa fa-star" aria-hidden="true"></i>{!spot.avgRating ? "No Stars" : Math.round(`${spot.avgRating}` / .10) * .10}</p></div>
             </NavLink>
             <div className="buttons">
+                <div className="updatebutton">
             <button>
                 <NavLink to={`/spots/${spot.id}/edit`}>UPDATE</NavLink>
                 </button>
+                </div>
+                <div className="deletebutton">
             <OpenMenu
-                itemText="Delete"
+                itemText="DELETE"
                 onItemClick={closeMenu}
                 modalComponent={<DeleteSpot prop={spot}/>}
-                />
+                /> </div>
                 </div>
                 </div>
             </div>))}

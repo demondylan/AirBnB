@@ -9,13 +9,13 @@ module.exports = {
     options.tableName = 'Reviews';
     return queryInterface.bulkInsert(options, [
       {
-        userid: 1,
+        userid: 2,
         spotid: 1,
         review: "This was an awesome spot!",
         stars: 5,
       },
       {
-        userid: 2,
+        userid: 1,
         spotid: 2,
         review: "Best Breakfast Around!",
         stars: 5,
@@ -37,7 +37,7 @@ module.exports = {
         stars: 5,
       },
       {
-        userid: 3,
+        userid: 2,
         spotid: 3,
         review: "Terrible Never Go Here!",
         stars: 1,

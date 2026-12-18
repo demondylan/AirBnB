@@ -3,3 +3,29 @@ node_modules
 build
 .DS_Store
 *.db
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Build output
+frontend/build/
+dist/
+
+# Backups and temporary files
+*.bak
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db

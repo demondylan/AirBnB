@@ -19,7 +19,7 @@ const CreateSpot = ({ formType }) => {
   const [image2, setImage2] = useState("");
   const [image3, setImage3] = useState("");
   const [image4, setImage4] = useState("");
-  const [price, setPrice] = useState(0);
+  const [price, setPrice] = useState();
   const [state, setState] = useState("");
 
   const handleSubmit = async (e) => {
@@ -86,7 +86,7 @@ const CreateSpot = ({ formType }) => {
           <label>
             Latitude
             <input
-              type="text"
+              type="number"
               placeholder="Latitude"
               required
               value={lat}
@@ -97,7 +97,7 @@ const CreateSpot = ({ formType }) => {
           <label>
             Longitude
             <input
-              type="text"
+              type="number"
               placeholder="Longitude"
               required
               value={lng}
@@ -129,10 +129,10 @@ const CreateSpot = ({ formType }) => {
           <label>
             Set a base price for your spot
             <input
-              type="text"
+              type="number"
               placeholder="Price per night (USD)"
               required
-              value={price}
+              value={price || ''}
               onChange={e => setPrice(e.target.value)}
             />
           </label>
@@ -185,8 +185,8 @@ const CreateSpot = ({ formType }) => {
             />
           </label>
           <br></br>
-          <button type="submit">Create new Spot</button>
-
+          <div className='createbutton'><button type="submit">Create new Spot</button>
+          </div>
         </form>
       </section>
     </div>

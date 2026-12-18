@@ -2,21 +2,20 @@ import * as reviewActions from "../../store/reviews";
 import * as spotActions from "../../store/spots";
 
 import React from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useModal } from "../../Context/Modal";
-import FindSpot from "../Spots/FindSpot";
 
 
-function DeleteReview(reviewId, spotId) {
+
+function DeleteReview(reviewId) {
     const dispatch = useDispatch();
     const { closeModal } = useModal();
+    const spotId = useSelector((state) => state.spots);
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        let spot = reviewId.spotId
         return dispatch(reviewActions.deleteReview(reviewId.reviewId))
-        .then(dispatch(spotActions.getSpot(reviewId.spotId)))
-         //   .then(dispatch(reviewActions.getAllReviews(reviewId.spotId)))
+        .then(dispatch(spotActions.getSpot(spotId.id)))
             .then(closeModal)
             .catch(
         );

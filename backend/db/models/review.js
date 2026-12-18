@@ -15,7 +15,7 @@ module.exports = (sequelize, DataTypes) => {
          onDelete:"CASCADE"
       })
       Review.belongsTo(models.User, {
-        foreignKey: 'spotid'
+        foreignKey: 'userid'
       })
       Review.hasMany(models.ReviewImage, {
         foreignKey: "reviewid"

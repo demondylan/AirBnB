@@ -1,22 +1,43 @@
+
+
+a:link {
+    text-decoration: none;
+  }
+  
+  a:visited {
+    text-decoration: none;
+  }
+  
+  a:hover {
+    text-decoration: none;
+  }
+  
+  a:active {
+    text-decoration: none;
+  }
+
 #spots-flex {
-    width: 100%;
     display: flex;
+    width: 100%;
     flex-direction: row;
     flex-wrap: wrap;
     gap: 2%;
     padding-top: 50px;
 }
 .allspots {
-    position: relative;
     display: flex;
+    position: relative;
     flex-direction: column;
     flex-basis: 24.5%;
+    padding-bottom: 15px;
 }
 .allspots img {
+    display: flex;
+    border-radius: 25px;
+    border: 2px solid gray;
     flex-basis: 100%;
     width: 250px;
     height: 150px;
-    
 }
 .allspots .city {
     display: flex;
@@ -25,6 +46,24 @@
     width: 260px;
     flex-direction: row;
     justify-content: space-between;
+}
+.allspots .city .location {
+color: black;
+font-weight: bold;
+}
+.allspots .city .ratingsbox {
+    color: black;
+    }
+
+.allspots .price span {
+font-weight: bold;
+}
+.allspots .price p {
+    color: black;
+}
+
+.fa {
+color: black    
 }
 .allspots .state {
     align-self: flex-start;
@@ -38,9 +77,25 @@
     flex-basis: 50%;
 }
 .allspots .price {
+    display: flex;
     flex-basis: 100%;
     align-items: flex-start;
-
+}
+.updatebutton button {
+    background-color: white;
+    border-radius: 25px;
+    border: 2px solid gray;
+}
+.updatebutton button a {
+    color: black;
+}
+.deletebutton button {
+    background-color: white;
+    border-radius: 25px;
+    border: 2px solid gray;
+}
+.deletebutton button a {
+    color: black;
 }
 p span {
     font-weight: bold;
@@ -100,11 +155,16 @@ p span {
     display: flex;
     justify-content: space-between;
 }
+.detailimage {
+
+    display: flex;
+}
+.column {
+
+}
 .detailimage img {
-    flex-basis: 100%;
-    width: 250px;
-    height: 150px;
-    
+
+    width: 200px;
 }
 .ratingreviews {
     display: flex;
@@ -126,4 +186,43 @@ p span {
 }
 .postreviewbutton {
     padding: 100px;
+}
+.createbutton {
+    padding-top: 10px;
+
+}
+.createbutton button {
+    background-color: white;
+    border-radius: 25px;
+    border: 2px solid gray;
+}
+.reservebutton {
+    padding-top: 10px;
+    
+}
+.reservebutton button {
+    background-color: white;
+    border-radius: 25px;
+    border: 2px solid gray;
+}
+.reviewdate {
+    color: gray;
+}
+.reviewname {
+    font-weight: bold;
+    text-transform: capitalize;
+}
+.numberofreviews {
+    display: flex;
+    position: relative;
+    font-size: 22px;
+    font-weight: bolder;
+}
+.dot {
+    display: flex;
+    position: relative;
+    padding: 5px;
+    font-size: 8px;
+    flex-wrap: wrap;
+    align-content: space-around;
 }

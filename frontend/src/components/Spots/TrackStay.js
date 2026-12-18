@@ -1,0 +1,3 @@
+import {useEffect} from 'react';
+import {useParams} from 'react-router-dom';
+export default function TrackStay(){const {spotId}=useParams();useEffect(()=>{const controller=new AbortController();fetch('/api/spots/'+encodeURIComponent(spotId),{signal:controller.signal}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(p=>{if(!p.id||!p.name||controller.signal.aborted)return;let old=[];try{old=JSON.parse(localStorage.getItem('stayscape-recent')||'[]');}catch{};if(!Array.isArray(old))old=[];try{localStorage.setItem('stayscape-recent',JSON.stringify([{id:p.id,name:p.name},...old.filter(x=>x.id!==p.id)].slice(0,8)));}catch{}}).catch(()=>{});return()=>controller.abort();},[spotId]);return null;}

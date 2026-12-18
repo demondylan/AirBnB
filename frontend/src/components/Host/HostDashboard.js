@@ -1,0 +1,28 @@
+import {useEffect,useState} from 'react';
+import {useSelector} from 'react-redux';
+import {Link} from 'react-router-dom';
+import {request,day,today,nights,money} from '../Bookings/api';
+import './Host.css';
+const dateAfter=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10);
+const overlap=(b,a,z)=>Math.max(0,nights(day(b.startDate)>a?day(b.startDate):a,day(b.endDate)<z?day(b.endDate):z));
+export default function HostDashboard(){
+ const user=useSelector(s=>s.session.user),uid=user?.id;
+ const [data,setData]=useState(null),[error,setError]=useState(''),[revision,setRevision]=useState(0),[selected,setSelected]=useState('all');
+ useEffect(()=>{let active=true;setData(null);setError('');setSelected('all');if(!uid)return;request('/api/bookings/host/overview').then(d=>{if(active){if(!Array.isArray(d.properties)||!Array.isArray(d.bookings))throw Error('Invalid dashboard response');setData({...d,uid});}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[uid,revision]);
+ if(!user)return <main className="ss-main"><h1>Host dashboard</h1><p>Sign in to manage your properties.</p><Link to="/login">Log in</Link></main>;
+ if(error)return <main className="ss-main"><h1>Host dashboard</h1><p role="alert">{error}</p><button onClick={()=>setRevision(v=>v+1)}>Retry</button></main>;
+ if(!data||data.uid!==uid)return <main className="ss-main"><p role="status">Loading host dashboard…</p></main>;
+ const now=today(),end=dateAfter(now,30),properties=data.properties.filter(p=>selected==='all'||String(p.id)===selected),ids=new Set(properties.map(p=>Number(p.id))),bookings=data.bookings.filter(b=>ids.has(Number(b.spotid)));
+ const propertyFor=b=>properties.find(p=>Number(p.id)===Number(b.spotid));
+ const bookedNights=p=>Array.from({length:30},(_,i)=>dateAfter(now,i)).filter(d=>bookings.some(b=>Number(b.spotid)===Number(p.id)&&day(b.startDate)<=d&&day(b.endDate)>d)).length;
+ const occupied=properties.reduce((sum,p)=>sum+bookedNights(p),0),capacity=properties.length*30;
+ const estimated=properties.reduce((sum,p)=>sum+bookedNights(p)*Number(p.price||0),0);
+ const upcoming=bookings.filter(b=>day(b.endDate)>now);
+ return <main className="ss-main host-dashboard"><header className="host-hero"><div><div className="ss-kicker">STAYSCAPE / HOST TOOLS</div><h1>Host command center</h1><p>Welcome, {user.username}. Manage your listings and see your reservation activity.</p></div><Link className="ss-primary" to="/spots/create">+ List a property</Link></header>
+ <div className="host-toolbar"><label>Property <select value={selected} onChange={e=>setSelected(e.target.value)}><option value="all">All properties</option>{data.properties.map(p=><option value={p.id} key={p.id}>{p.name}</option>)}</select></label><button onClick={()=>setRevision(v=>v+1)}>Refresh</button><Link to="/spots/current">Manage listings →</Link></div>
+ <div className="host-metrics">{[['Listings',properties.length,'Properties in selection'],['Active & upcoming',upcoming.length,'Reservations'],['Booked occupancy',capacity?Math.round(occupied/capacity*100)+'%':'—','Next 30 nights'],['Estimated booking value',money(estimated),'Next 30 nights · current rates']].map(([label,value,note])=><article className="host-card" key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</div>
+ <p className="host-note">Occupancy uses booked nights divided by calendar nights. Estimated value uses current listing prices, not historical charges or actual payments. No payments are collected in this demo.</p>
+ <section><h2>Property performance</h2>{!properties.length&&<p>No properties yet. <Link to="/spots/create">Create your first listing.</Link></p>}<div className="host-list">{properties.map(p=>{const count=bookedNights(p);return <article className="host-card host-property" key={p.id}>{p.previewImage?<img src={p.previewImage} alt={p.name} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>:<div className="host-placeholder">No photo</div>}<div><h3>{p.name}</h3><p>{[p.city,p.state,p.country].filter(Boolean).join(', ')}</p><p>{money(Number(p.price))}/night · {p.rating===null?'No ratings':`★ ${Number(p.rating).toFixed(2)}`} ({p.reviewCount} reviews)</p><div className="host-progress"><span style={{width:`${count/30*100}%`}}/></div><small>{count} of 30 nights booked</small><div className="host-actions"><Link to={`/spots/${p.id}`}>View listing</Link><Link to={`/spots/${p.id}/edit`}>Edit listing</Link></div></div></article>;})}</div></section>
+ <section><h2>Reservation schedule</h2><p>Upcoming and active stays · guest details kept private.</p>{!upcoming.length?<p>No upcoming reservations.</p>:<div className="host-table-wrap"><table><thead><tr><th>Property</th><th>Check-in</th><th>Checkout</th><th>Nights</th><th>Status</th></tr></thead><tbody>{upcoming.map(b=><tr key={b.id}><td>{propertyFor(b)?.name}</td><td>{day(b.startDate)}</td><td>{day(b.endDate)}</td><td>{nights(day(b.startDate),day(b.endDate))}</td><td><span className="host-status">{day(b.startDate)<=now?'In progress':'Upcoming'}</span></td></tr>)}</tbody></table></div>}</section>
+ <section><h2>Next 30 nights</h2><div className="host-calendar">{properties.map(p=><div key={p.id} className="host-calendar-row"><strong>{p.name}</strong><div className="host-days">{Array.from({length:30},(_,i)=>{const d=dateAfter(now,i),reserved=bookings.some(b=>Number(b.spotid)===Number(p.id)&&overlap(b,d,dateAfter(d,1))>0);return <span key={d} title={`${d}: ${reserved?'Booked':'Open'}`} aria-label={`${d}: ${reserved?'Booked':'Open'}`} className={reserved?'booked':''}>{Number(d.slice(8))}</span>;})}</div></div>)}</div><p className="host-note">Green = booked; pale = no booking recorded. Dates use UTC.</p></section></main>;
+}
